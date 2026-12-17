@@ -14,21 +14,21 @@ window.App = {
 
   bindEvents() {
     // Brand logo returns to landing/workspace
-    document.getElementById("brand-logo-btn").addEventListener("click", () => {
+    document.getElementById("brand-logo-btn")?.addEventListener("click", () => {
       // Toggle or return to landing if desired
     });
 
     // Change repository button
-    document.getElementById("btn-new-repo").addEventListener("click", () => {
+    document.getElementById("btn-new-repo")?.addEventListener("click", () => {
       UI.switchScreen("landing");
     });
 
     // Analyze button & form
-    document.getElementById("btn-analyze").addEventListener("click", () => {
+    document.getElementById("btn-analyze")?.addEventListener("click", () => {
       this.handleAnalyze();
     });
 
-    document.getElementById("input-repo-url").addEventListener("keydown", (e) => {
+    document.getElementById("input-repo-url")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         this.handleAnalyze();
@@ -39,7 +39,8 @@ window.App = {
     document.querySelectorAll(".sample-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         const url = btn.dataset.url;
-        document.getElementById("input-repo-url").value = url;
+        const input = document.getElementById("input-repo-url");
+        if (input) input.value = url;
         this.handleAnalyze();
       });
     });
@@ -48,12 +49,12 @@ window.App = {
     const chatForm = document.getElementById("chat-form");
     const chatInput = document.getElementById("chat-input");
 
-    chatForm.addEventListener("submit", (e) => {
+    chatForm?.addEventListener("submit", (e) => {
       e.preventDefault();
       this.handleChatSubmit();
     });
 
-    chatInput.addEventListener("keydown", (e) => {
+    chatInput?.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         this.handleChatSubmit();
@@ -61,8 +62,9 @@ window.App = {
     });
 
     // Clear chat
-    document.getElementById("btn-clear-chat").addEventListener("click", () => {
+    document.getElementById("btn-clear-chat")?.addEventListener("click", () => {
       const container = document.getElementById("chat-messages-container");
+      if (!container) return;
       // Keep only the first welcome card
       const welcome = container.querySelector(".welcome-card");
       container.innerHTML = "";
@@ -71,13 +73,15 @@ window.App = {
     });
 
     // Clear Repository
-    document.getElementById("btn-clear-repo").addEventListener("click", async () => {
+    document.getElementById("btn-clear-repo")?.addEventListener("click", async () => {
       if (confirm("Are you sure you want to clear the active repository and ChromaDB collection?")) {
         try {
           await ApiService.clearRepository();
           UI.switchScreen("landing");
-          document.getElementById("landing-progress-box").style.display = "none";
-          document.getElementById("input-repo-url").value = "";
+          const progressBox = document.getElementById("landing-progress-box");
+          const input = document.getElementById("input-repo-url");
+          if (progressBox) progressBox.style.display = "none";
+          if (input) input.value = "";
           UI.showToast("Repository cleared.");
         } catch (err) {
           UI.showToast(err.message, true);
@@ -91,51 +95,56 @@ window.App = {
     const panelChat = document.getElementById("tab-content-chat");
     const panelViewer = document.getElementById("tab-content-viewer");
 
-    tabChat.addEventListener("click", () => {
-      tabChat.classList.add("active");
-      tabViewer.classList.remove("active");
-      panelChat.classList.add("active");
-      panelViewer.classList.remove("active");
-    });
+    if (tabChat && tabViewer && panelChat && panelViewer) {
+      tabChat.addEventListener("click", () => {
+        tabChat.classList.add("active");
+        tabViewer.classList.remove("active");
+        panelChat.classList.add("active");
+        panelViewer.classList.remove("active");
+      });
 
-    tabViewer.addEventListener("click", () => {
-      tabViewer.classList.add("active");
-      tabChat.classList.remove("active");
-      panelViewer.classList.add("active");
-      panelChat.classList.remove("active");
-    });
+      tabViewer.addEventListener("click", () => {
+        tabViewer.classList.add("active");
+        tabChat.classList.remove("active");
+        panelViewer.classList.add("active");
+        panelChat.classList.remove("active");
+      });
+    }
 
     // Copy code button in viewer
-    document.getElementById("btn-copy-code").addEventListener("click", () => {
-      const code = document.getElementById("viewer-code-block").textContent;
+    document.getElementById("btn-copy-code")?.addEventListener("click", () => {
+      const code = document.getElementById("viewer-code-block")?.textContent || "";
       navigator.clipboard.writeText(code).then(() => {
         UI.showToast("Code copied to clipboard!");
       });
     });
 
     // Modals
-    document.getElementById("modal-close-btn").addEventListener("click", () => {
-      document.getElementById("source-modal").style.display = "none";
+    document.getElementById("modal-close-btn")?.addEventListener("click", () => {
+      const modal = document.getElementById("source-modal");
+      if (modal) modal.style.display = "none";
     });
 
-    document.getElementById("btn-api-info").addEventListener("click", () => {
-      document.getElementById("arch-modal").style.display = "flex";
+    document.getElementById("btn-api-info")?.addEventListener("click", () => {
+      const modal = document.getElementById("arch-modal");
+      if (modal) modal.style.display = "flex";
     });
 
-    document.getElementById("arch-close-btn").addEventListener("click", () => {
-      document.getElementById("arch-modal").style.display = "none";
+    document.getElementById("arch-close-btn")?.addEventListener("click", () => {
+      const modal = document.getElementById("arch-modal");
+      if (modal) modal.style.display = "none";
     });
 
     // Close modals on outside backdrop click
     window.addEventListener("click", (e) => {
       const sourceModal = document.getElementById("source-modal");
       const archModal = document.getElementById("arch-modal");
-      if (e.target === sourceModal) sourceModal.style.display = "none";
-      if (e.target === archModal) archModal.style.display = "none";
+      if (sourceModal && e.target === sourceModal) sourceModal.style.display = "none";
+      if (archModal && e.target === archModal) archModal.style.display = "none";
     });
 
     // File search input filter
-    document.getElementById("file-search-input").addEventListener("input", (e) => {
+    document.getElementById("file-search-input")?.addEventListener("input", (e) => {
       const query = e.target.value.toLowerCase().trim();
       this.filterFileTree(query);
     });
@@ -147,7 +156,7 @@ window.App = {
 
     if (mobileBtn && sidebar) {
       mobileBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
-      sidebarClose.addEventListener("click", () => sidebar.classList.remove("open"));
+      sidebarClose?.addEventListener("click", () => sidebar.classList.remove("open"));
     }
   },
 
@@ -173,8 +182,10 @@ window.App = {
   async handleAnalyze() {
     UI.showLandingError(null);
     const input = document.getElementById("input-repo-url");
+    if (!input) return;
+
     const url = input.value.trim();
-    const forceReindex = document.getElementById("chk-force-reindex").checked;
+    const forceReindex = document.getElementById("chk-force-reindex")?.checked || false;
     const btn = document.getElementById("btn-analyze");
 
     if (!url) {
@@ -190,8 +201,10 @@ window.App = {
     }
 
     // Set UI to loading state
-    btn.disabled = true;
-    btn.innerHTML = `<span class="spinner-sm"></span> <span>Starting...</span>`;
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span> <span>Starting...</span>`;
+    }
 
     try {
       await ApiService.analyzeRepository(url, forceReindex);
@@ -199,8 +212,10 @@ window.App = {
       this.startStatusPolling();
     } catch (err) {
       UI.showLandingError(err.message);
-      btn.disabled = false;
-      btn.innerHTML = `<span class="btn-text">Analyze Repository</span> <span class="btn-icon">→</span>`;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<span class="btn-text">Analyze Repository</span> <span class="btn-icon">→</span>`;
+      }
     }
   },
 
@@ -220,8 +235,10 @@ window.App = {
           this.pollingInterval = null;
 
           const btn = document.getElementById("btn-analyze");
-          btn.disabled = false;
-          btn.innerHTML = `<span class="btn-text">Analyze Repository</span> <span class="btn-icon">→</span>`;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<span class="btn-text">Analyze Repository</span> <span class="btn-icon">→</span>`;
+          }
 
           UI.showToast("Repository successfully indexed!");
           UI.renderRepoStats(status);
@@ -232,11 +249,14 @@ window.App = {
           this.pollingInterval = null;
 
           const btn = document.getElementById("btn-analyze");
-          btn.disabled = false;
-          btn.innerHTML = `<span class="btn-text">Analyze Repository</span> <span class="btn-icon">→</span>`;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<span class="btn-text">Analyze Repository</span> <span class="btn-icon">→</span>`;
+          }
 
           UI.showLandingError(status.error_message || "Repository analysis failed.");
-          document.getElementById("landing-progress-box").style.display = "none";
+          const progressBox = document.getElementById("landing-progress-box");
+          if (progressBox) progressBox.style.display = "none";
         }
       } catch (err) {
         console.error("Polling error:", err);
@@ -258,7 +278,7 @@ window.App = {
       const suggestions = await ApiService.getSuggestedQuestions();
       UI.renderSuggestedQuestions(suggestions, (question) => {
         const input = document.getElementById("chat-input");
-        input.value = question;
+        if (input) input.value = question;
         this.handleChatSubmit();
       });
     } catch (err) {
@@ -271,6 +291,8 @@ window.App = {
    */
   async handleChatSubmit() {
     const input = document.getElementById("chat-input");
+    if (!input) return;
+
     const question = input.value.trim();
     if (!question) return;
 
@@ -283,7 +305,7 @@ window.App = {
     UI.showTypingIndicator();
 
     const sendBtn = document.getElementById("btn-send-chat");
-    sendBtn.disabled = true;
+    if (sendBtn) sendBtn.disabled = true;
 
     try {
       const response = await ApiService.askQuestion(question);
@@ -296,7 +318,7 @@ window.App = {
         `❌ **Error**: ${err.message || "Could not retrieve answer."}`
       );
     } finally {
-      sendBtn.disabled = false;
+      if (sendBtn) sendBtn.disabled = false;
     }
   },
 
@@ -308,7 +330,7 @@ window.App = {
       const fileData = await ApiService.getFileContent(filePath);
       UI.displayFileInViewer(fileData);
       // Close mobile sidebar if open
-      document.getElementById("workspace-sidebar").classList.remove("open");
+      document.getElementById("workspace-sidebar")?.classList.remove("open");
     } catch (err) {
       UI.showToast(err.message, true);
     }
